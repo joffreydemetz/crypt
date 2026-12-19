@@ -10,11 +10,23 @@ namespace JDZ\Crypt;
 use JDZ\Crypt\Key;
 use JDZ\Crypt\CipherInterface;
 
+/**
+ * A repeating-key XOR, hex-encoded: each byte of the input XORed with the key
+ * repeated to the input's length, written as two upper-case hex digits (a high
+ * nibble of zero is written as a space). Obfuscation, not encryption.
+ */
 class SimpleCipher implements CipherInterface
 {
+  /**
+   * XORs with $key->private.
+   *
+   * @throws \InvalidArgumentException on an empty key (null included)
+   */
   public function encrypt(string $decrypted, Key $key): string
   {
-    $tmp = $key->private;
+    // Key::$private is a public ?string: null would pass the '' check below
+    // and hang the loop that repeats the key.
+    $tmp = (string) $key->private;
 
     if ('' === $tmp) {
       throw new \InvalidArgumentException('The key is empty.');
@@ -41,6 +53,12 @@ class SimpleCipher implements CipherInterface
     return $encrypted;
   }
 
+  /**
+   * XORs with $key->public.
+   *
+   * @throws \InvalidArgumentException on an empty key, an odd length or a
+   *                                   character that is not hex
+   */
   public function decrypt(string $encrypted, Key $key): string
   {
     $tmp = $key->public;
@@ -114,6 +132,10 @@ class SimpleCipher implements CipherInterface
     return $array;
   }
 
+  /**
+   * One byte (0–255) as two upper-case hex digits, the high one a space when
+   * it is zero.
+   */
   protected function intToHex(int $i): string
   {
     $j = (int) ($i / 16);

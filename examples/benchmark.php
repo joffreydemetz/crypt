@@ -3,20 +3,20 @@
 /**
  * Example: Performance Benchmark
  * 
- * This example measures and compares the performance of different
- * cipher implementations to help you choose the right one for your use case.
+ * This example times SimpleCipher with keys of different lengths: the
+ * passphrase, its md5() and sha1() (what the deprecated hash-named ciphers'
+ * examples used to do), and a generated 256-character key.
  */
 
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
 
 use JDZ\Crypt\Crypt;
 use JDZ\Crypt\SimpleCipher;
-use JDZ\Crypt\Md5Cipher;
-use JDZ\Crypt\Sha1Cipher;
+use JDZ\Crypt\SimpleGenerator;
 use JDZ\Crypt\Key;
 
 /**
- * Benchmark a cipher implementation
+ * Benchmark the cipher with one key
  */
 function benchmarkCipher(string $name, $cipher, Key $key, string $text, int $iterations): array
 {
@@ -71,6 +71,7 @@ try {
     
     $iterations = 10000;
     $passphrase = 'benchmark-passphrase-123';
+    $generated = (new SimpleGenerator())->generateKey()->public;
     
     // Test with different text sizes
     $testCases = [
@@ -80,44 +81,27 @@ try {
     ];
     
     foreach ($testCases as $size => $text) {
-        echo "{$size} text ({" . strlen($text) . " bytes)\n";
+        echo "{$size} text (" . strlen($text) . " bytes)\n";
         echo str_repeat('-', 70) . "\n";
         
         $results = [];
         
-        // Benchmark SimpleCipher
-        $results[] = benchmarkCipher(
-            'SimpleCipher',
-            new SimpleCipher(),
-            new Key($passphrase),
-            $text,
-            $iterations
-        );
-        
-        // Benchmark Md5Cipher
-        $results[] = benchmarkCipher(
-            'Md5Cipher',
-            new Md5Cipher(),
-            new Key(md5($passphrase)),
-            $text,
-            $iterations
-        );
-        
-        // Benchmark Sha1Cipher
-        $results[] = benchmarkCipher(
-            'Sha1Cipher',
-            new Sha1Cipher(),
-            new Key(sha1($passphrase)),
-            $text,
-            $iterations
-        );
-        
+        // One cipher, four keys
+        foreach ([
+            'passphrase' => $passphrase,
+            'md5 (32)' => md5($passphrase),
+            'sha1 (40)' => sha1($passphrase),
+            'generated (256)' => $generated,
+        ] as $name => $value) {
+            $results[] = benchmarkCipher($name, new SimpleCipher(), new Key($value), $text, $iterations);
+        }
+
         // Sort by total time (fastest first)
         usort($results, fn($a, $b) => $a['total'] <=> $b['total']);
         
         // Display results
         foreach ($results as $i => $result) {
-            $medal = $i === 0 ? '🥇' : ($i === 1 ? '🥈' : '🥉');
+            $medal = ['🥇', '🥈', '🥉'][$i] ?? '  ';
             $percent = $i === 0 ? '100%' : number_format(($results[0]['total'] / $result['total']) * 100, 1) . '%';
             
             echo sprintf(
@@ -147,12 +131,10 @@ try {
     echo "Iterations per test: " . number_format($iterations) . "\n\n";
     
     echo "Summary:\n";
-    echo "- All three ciphers use the same XOR algorithm, so performance is similar\n";
-    echo "- Minor differences are due to key processing and length\n";
-    echo "- SimpleCipher uses the raw passphrase (variable length)\n";
-    echo "- Md5Cipher uses a 32-character hash\n";
-    echo "- Sha1Cipher uses a 40-character hash (slightly slower for long texts)\n";
-    echo "- For most use cases, the performance difference is negligible\n";
+    echo "- One cipher (a repeating-key XOR); only the key changes\n";
+    echo "- The key is repeated to the input's length, so its own length barely matters\n";
+    echo "- The md5 / sha1 keys are computed here, before the Key: the cipher hashes nothing\n";
+    echo "- For most use cases, the difference is negligible\n";
     
 } catch (\Throwable $e) {
     echo "Error: " . $e->getMessage() . "\n";

@@ -9,6 +9,9 @@ namespace JDZ\Crypt;
 
 use JDZ\Crypt\Key;
 
+/**
+ * Makes a new random Key.
+ */
 interface GeneratorInterface
 {
     public function generateKey(): Key;

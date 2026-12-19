@@ -62,14 +62,42 @@ class SimpleGeneratorTest extends TestCase
         $this->assertStringContainsString('b', $public);
     }
 
-    public function testEmptySaltCannotGenerateAKey(): void
+    /**
+     * An empty salt used to be accepted, and generateKey() then threw a bare
+     * ValueError from random_int(0, -1). It is refused where it is set, as a
+     * length below 1 is.
+     */
+    public function testAnEmptySaltIsRefused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The salt must not be empty.');
+
+        (new SimpleGenerator())->setSalt('');
+    }
+
+    /**
+     * The salt was indexed byte by byte, so a multibyte alphabet gave a key of
+     * broken characters. A UTF-8 salt is drawn character by character.
+     */
+    public function testAMultibyteSaltGivesWholeCharacters(): void
     {
         $generator = new SimpleGenerator();
-        $generator->setSalt('');
+        $generator->setSalt('éà€');
+        $generator->setLength(60);
 
-        $this->expectException(\ValueError::class);
+        $public = $generator->generateKey()->public;
 
-        $generator->generateKey();
+        $this->assertTrue(\mb_check_encoding($public, 'UTF-8'));
+        $this->assertMatchesRegularExpression('/\A[éà€]{60}\z/u', $public);
+    }
+
+    public function testASaltThatIsNotUtf8IsStillDrawnByteByByte(): void
+    {
+        $generator = new SimpleGenerator();
+        $generator->setSalt("\xFF\xFE");
+        $generator->setLength(40);
+
+        $this->assertMatchesRegularExpression('/\A[\xFF\xFE]{40}\z/', $generator->generateKey()->public);
     }
 
     /**

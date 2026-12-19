@@ -10,6 +10,7 @@
          displayDetailsOnPhpunitDeprecations="true"
          displayDetailsOnTestsThatTriggerDeprecations="true"
          displayDetailsOnTestsThatTriggerWarnings="true"
+         failOnDeprecation="true"
          failOnRisky="true"
          failOnWarning="true">
     <testsuites>

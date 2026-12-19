@@ -3,8 +3,8 @@
 /**
  * Example: Simple encryption/decryption
  * 
- * This example demonstrates using the SimpleCipher, which is the base
- * cipher implementation used by both Md5Cipher and Sha1Cipher.
+ * This example demonstrates SimpleCipher, the one cipher of the package
+ * (Md5Cipher and Sha1Cipher are deprecated aliases of it).
  */
 
 require_once realpath(__DIR__ . '/../vendor/autoload.php');

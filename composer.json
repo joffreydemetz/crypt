@@ -1,11 +1,13 @@
 {
     "name": "jdz/crypt",
     "type": "library",
-    "description": "Simple Crypt/Decrypt utility",
+    "description": "Repeating-key XOR obfuscation, hex-encoded (not encryption)",
     "keywords": [
         "JDZ",
         "utilities",
         "crypt",
+        "obfuscation",
+        "xor",
         "core"
     ],
     "homepage": "https://jdz.joffreydemetz.com/crypt",

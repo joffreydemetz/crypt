@@ -155,6 +155,22 @@ class SimpleCipherTest extends TestCase
     }
 
     /**
+     * Key::$private is a public ?string: set to null after construction it slipped
+     * past the empty-key guard, and the loop that repeats the key hung as it did
+     * for '' before 3.0.3.
+     */
+    public function testAPrivateKeySetToNullAfterConstructionIsRefused(): void
+    {
+        $key = new Key('abc');
+        $key->private = null;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The key is empty.');
+
+        $this->cipher->encrypt('hello', $key);
+    }
+
+    /**
      * D23 (2026-10-10): the hex decoder read a lowercase digit as 0, any other
      * character as 0, and an odd-length input gained a byte — a tampered
      * remember-me cookie decoded to garbage instead of being refused.
