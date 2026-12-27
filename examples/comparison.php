@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Example: what changes the ciphertext
  *
  * There is one cipher, SimpleCipher (a repeating-key XOR). What changes the
  * output is the key: the passphrase itself, or a hash of it that you compute
- * before building the Key. The deprecated Md5Cipher / Sha1Cipher never hashed
- * anything; hashing the key is up to you.
+ * before building the Key: the cipher hashes nothing.
  */
 
 require_once realpath(__DIR__ . '/../vendor/autoload.php');

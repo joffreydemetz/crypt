@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
@@ -13,19 +15,18 @@ use PHPUnit\Framework\TestCase;
 
 class SimpleGeneratorTest extends TestCase
 {
-    public function testDefaultKeyIs256AsciiAlphanumericCharactersOnBothHalves(): void
+    public function testDefaultKeyIs256AsciiAlphanumericCharacters(): void
     {
         $key = (new SimpleGenerator())->generateKey();
 
-        $this->assertMatchesRegularExpression('/\A[a-zA-Z0-9]{256}\z/', $key->public);
-        $this->assertSame($key->public, $key->private);
+        $this->assertMatchesRegularExpression('/\A[a-zA-Z0-9]{256}\z/', $key->value);
     }
 
     public function testTwoDefaultKeysDiffer(): void
     {
         $generator = new SimpleGenerator();
 
-        $this->assertNotSame($generator->generateKey()->public, $generator->generateKey()->public);
+        $this->assertNotSame($generator->generateKey()->value, $generator->generateKey()->value);
     }
 
     /**
@@ -41,11 +42,10 @@ class SimpleGeneratorTest extends TestCase
     #[DataProvider('lengthProvider')]
     public function testSingleCharacterSaltGivesADeterministicKeyOfTheSetLength(int $length): void
     {
-        $generator = new SimpleGenerator();
-        $generator->setSalt('x');
-        $generator->setLength($length);
+        // the setters chain since 4.0.0
+        $generator = (new SimpleGenerator())->setSalt('x')->setLength($length);
 
-        $this->assertSame(str_repeat('x', $length), $generator->generateKey()->public);
+        $this->assertSame(str_repeat('x', $length), $generator->generateKey()->value);
     }
 
     public function testKeyDrawsFromEveryCharacterOfTheSaltAndNothingElse(): void
@@ -54,12 +54,12 @@ class SimpleGeneratorTest extends TestCase
         $generator->setSalt('ab');
         $generator->setLength(500);
 
-        $public = $generator->generateKey()->public;
+        $key = $generator->generateKey()->value;
 
-        $this->assertMatchesRegularExpression('/\A[ab]{500}\z/', $public);
+        $this->assertMatchesRegularExpression('/\A[ab]{500}\z/', $key);
         // both ends of the salt are drawn (a one-letter key has a 2^-499 chance)
-        $this->assertStringContainsString('a', $public);
-        $this->assertStringContainsString('b', $public);
+        $this->assertStringContainsString('a', $key);
+        $this->assertStringContainsString('b', $key);
     }
 
     /**
@@ -85,10 +85,10 @@ class SimpleGeneratorTest extends TestCase
         $generator->setSalt('éà€');
         $generator->setLength(60);
 
-        $public = $generator->generateKey()->public;
+        $key = $generator->generateKey()->value;
 
-        $this->assertTrue(\mb_check_encoding($public, 'UTF-8'));
-        $this->assertMatchesRegularExpression('/\A[éà€]{60}\z/u', $public);
+        $this->assertTrue(\mb_check_encoding($key, 'UTF-8'));
+        $this->assertMatchesRegularExpression('/\A[éà€]{60}\z/u', $key);
     }
 
     public function testASaltThatIsNotUtf8IsStillDrawnByteByByte(): void
@@ -97,7 +97,7 @@ class SimpleGeneratorTest extends TestCase
         $generator->setSalt("\xFF\xFE");
         $generator->setLength(40);
 
-        $this->assertMatchesRegularExpression('/\A[\xFF\xFE]{40}\z/', $generator->generateKey()->public);
+        $this->assertMatchesRegularExpression('/\A[\xFF\xFE]{40}\z/', $generator->generateKey()->value);
     }
 
     /**
@@ -130,9 +130,9 @@ class SimpleGeneratorTest extends TestCase
         $generator->setLength(32);
 
         \mt_srand(42);
-        $first = $generator->generateKey()->public;
+        $first = $generator->generateKey()->value;
         \mt_srand(42);
-        $second = $generator->generateKey()->public;
+        $second = $generator->generateKey()->value;
 
         $this->assertNotSame($first, $second);
     }

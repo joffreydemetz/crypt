@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.0.0 — 2026-12-27
+
+PHP >= 8.5, tested on 8.5 and 8.6. The ciphertext does not change: what 3.x encrypted, 4.0.0
+decrypts. The 3.2 line stays open for fixes on PHP 8.2 to 8.4. How to move: [UPGRADE.md](UPGRADE.md).
+
+### Changed
+
+- `Key` is one immutable key, read as `$key->value` (it had a `public` and a `private` part, which
+  only worked when they were equal).
+- An empty key is refused when the `Key` is built, with the same exception and message; the cipher
+  refused it when it was used.
+- `SimpleGenerator::setLength()` and `setSalt()` return the generator, so they chain.
+- `Crypt`, `Key`, `SimpleCipher` and `SimpleGenerator` are `final`.
+- `declare(strict_types=1)` in every file.
+
+### Removed
+
+- `Md5Cipher` and `Sha1Cipher`: use `SimpleCipher`, same output.
+- `Md5Generator` and `Sha1Generator`: use `SimpleGenerator`.
+- The second argument of `Key`.
+
+### Tests
+
+- PHPUnit 13.
+
 ## 3.2.0
 
 PHP 8.2 to 8.6: tested on each, no deprecation (`failOnDeprecation` on). No change to the

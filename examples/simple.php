@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Example: Simple encryption/decryption
  *
- * This example demonstrates SimpleCipher, the one cipher of the package
- * (Md5Cipher and Sha1Cipher are deprecated aliases of it).
+ * This example demonstrates SimpleCipher, the one cipher of the package.
  */
 
 require_once realpath(__DIR__ . '/../vendor/autoload.php');

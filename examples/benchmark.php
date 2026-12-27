@@ -1,15 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Example: Performance Benchmark
  *
  * This example times SimpleCipher with keys of different lengths: the
- * passphrase, its md5() and sha1() (what the deprecated hash-named ciphers'
- * examples used to do), and a generated 256-character key.
+ * passphrase, its md5() and sha1(), and a generated 256-character key.
  */
 
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
 
+use JDZ\Crypt\CipherInterface;
 use JDZ\Crypt\Crypt;
 use JDZ\Crypt\SimpleCipher;
 use JDZ\Crypt\SimpleGenerator;
@@ -18,7 +20,7 @@ use JDZ\Crypt\Key;
 /**
  * Benchmark the cipher with one key
  */
-function benchmarkCipher(string $name, $cipher, Key $key, string $text, int $iterations): array
+function benchmarkCipher(string $name, CipherInterface $cipher, Key $key, string $text, int $iterations): array
 {
     $crypt = new Crypt($cipher, $key);
 
@@ -71,7 +73,7 @@ try {
 
     $iterations = 10000;
     $passphrase = 'benchmark-passphrase-123';
-    $generated = (new SimpleGenerator())->generateKey()->public;
+    $generated = (new SimpleGenerator())->generateKey()->value;
 
     // Test with different text sizes
     $testCases = [

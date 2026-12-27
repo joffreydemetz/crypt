@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
@@ -8,8 +10,6 @@
 namespace JDZ\Crypt\Tests;
 
 use JDZ\Crypt\Key;
-use JDZ\Crypt\Md5Cipher;
-use JDZ\Crypt\Sha1Cipher;
 use JDZ\Crypt\SimpleCipher;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -79,43 +79,19 @@ class SimpleCipherTest extends TestCase
         $this->assertSame($plaintext, $this->cipher->decrypt($encrypted, new Key($key)));
     }
 
-    public function testEncryptUsesThePrivateKeyAndDecryptThePublicKey(): void
-    {
-        // '3B 0 F1E A5424 A111E 155' is the known answer for key 'secret'
-        $this->assertSame('3B 0 F1E A5424 A111E 155', $this->cipher->encrypt('Hello World!', new Key('ignored-public', 'secret')));
-        $this->assertSame('Hello World!', $this->cipher->decrypt('3B 0 F1E A5424 A111E 155', new Key('secret', 'ignored-private')));
-    }
-
     public function testDecryptAcceptsZeroAsWellAsSpaceForAZeroHighNibble(): void
     {
         // the ' 0 F10FF' known answer, written as conventional zero-padded hex
         $this->assertSame("\x00\x0F\x10\xFF", $this->cipher->decrypt('000F10FF', new Key("\x00")));
     }
 
-    /**
-     * Md5Cipher and Sha1Cipher are empty subclasses: no hashing happens.
-     *
-     * @return iterable<string, array{class-string<SimpleCipher>, string, string, string}>
-     */
-    public static function hashNamedCipherKnownAnswerProvider(): iterable
+    /** The whole input is checked in one pattern: PCRE's stack limit must not refuse a long one. */
+    public function testALongInputRoundTrips(): void
     {
-        foreach (['Md5Cipher' => Md5Cipher::class, 'Sha1Cipher' => Sha1Cipher::class] as $name => $class) {
-            foreach (self::knownAnswerProvider() as $row => $args) {
-                yield "$name, $row" => [$class, ...$args];
-            }
-        }
-    }
+        $key = new Key('a-short-key');
+        $text = str_repeat("every byte \x00\x0F\xFF, ", 200_000);
 
-    /**
-     * @param class-string<SimpleCipher> $class
-     */
-    #[DataProvider('hashNamedCipherKnownAnswerProvider')]
-    public function testMd5AndSha1CiphersBehaveExactlyLikeSimpleCipher(string $class, string $key, string $plaintext, string $ciphertext): void
-    {
-        $cipher = new $class();
-
-        $this->assertSame($ciphertext, $cipher->encrypt($plaintext, new Key($key)));
-        $this->assertSame($plaintext, $cipher->decrypt($ciphertext, new Key($key)));
+        $this->assertSame($text, $this->cipher->decrypt($this->cipher->encrypt($text, $key), $key));
     }
 
     public function testDecryptWithWrongKeyProducesGarbage(): void
@@ -128,46 +104,6 @@ class SimpleCipherTest extends TestCase
         $decryptedWithWrongKey = $this->cipher->decrypt($encrypted, $wrongKey);
 
         $this->assertNotEquals($originalText, $decryptedWithWrongKey);
-    }
-
-    /**
-     * An empty key used to hang encrypt() and decrypt(): the loop that repeats the
-     * key until it covers the input doubled an empty string forever.
-     *
-     * @return iterable<string, array{string, string, ?string, string}>
-     */
-    public static function emptyKeyProvider(): iterable
-    {
-        yield 'encrypt with an empty key' => ['encrypt', '', null, 'hello'];
-        yield 'encrypt with an empty private key' => ['encrypt', 'abc', '', 'hello'];
-        yield 'encrypt nothing with an empty key' => ['encrypt', '', null, ''];
-        yield 'decrypt with an empty key' => ['decrypt', '', null, ' B'];
-        yield 'decrypt with an empty public key' => ['decrypt', '', 'abc', ' B'];
-    }
-
-    #[DataProvider('emptyKeyProvider')]
-    public function testAnEmptyKeyIsRefused(string $method, string $public, ?string $private, string $input): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The key is empty.');
-
-        $this->cipher->$method($input, new Key($public, $private));
-    }
-
-    /**
-     * Key::$private is a public ?string: set to null after construction it slipped
-     * past the empty-key guard, and the loop that repeats the key hung as it did
-     * for '' before 3.0.3.
-     */
-    public function testAPrivateKeySetToNullAfterConstructionIsRefused(): void
-    {
-        $key = new Key('abc');
-        $key->private = null;
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The key is empty.');
-
-        $this->cipher->encrypt('hello', $key);
     }
 
     /**
