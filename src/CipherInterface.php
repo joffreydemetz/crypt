@@ -14,14 +14,14 @@ use JDZ\Crypt\Key;
  */
 interface CipherInterface
 {
-  /**
-   * @throws \InvalidArgumentException on an empty key
-   */
-  public function encrypt(string $decrypted, Key $key): string;
+    /**
+     * @throws \InvalidArgumentException on an empty key
+     */
+    public function encrypt(string $decrypted, Key $key): string;
 
-  /**
-   * @throws \InvalidArgumentException on an empty key or an input that is not
-   *                                   a ciphertext
-   */
-  public function decrypt(string $encrypted, Key $key): string;
+    /**
+     * @throws \InvalidArgumentException on an empty key or an input that is not
+     *                                   a ciphertext
+     */
+    public function decrypt(string $encrypted, Key $key): string;
 }

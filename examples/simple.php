@@ -2,7 +2,7 @@
 
 /**
  * Example: Simple encryption/decryption
- * 
+ *
  * This example demonstrates SimpleCipher, the one cipher of the package
  * (Md5Cipher and Sha1Cipher are deprecated aliases of it).
  */
@@ -29,7 +29,7 @@ try {
 
     $crypt = new Crypt(
         new SimpleCipher(),
-        $generatedKey
+        $generatedKey,
     );
 
     $encrypted = $crypt->encrypt($text);
@@ -47,7 +47,7 @@ try {
 
     $crypt2 = new Crypt(
         new SimpleCipher(),
-        $simpleKey
+        $simpleKey,
     );
 
     $encrypted2 = $crypt2->encrypt($text);

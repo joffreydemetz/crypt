@@ -18,29 +18,29 @@ use JDZ\Crypt\Key;
  */
 class Crypt
 {
-  protected CipherInterface $cipher;
-  protected Key $key;
+    protected CipherInterface $cipher;
+    protected Key $key;
 
-  public function __construct(CipherInterface $cipher, Key $key)
-  {
-    $this->cipher = $cipher;
-    $this->key = $key;
-  }
+    public function __construct(CipherInterface $cipher, Key $key)
+    {
+        $this->cipher = $cipher;
+        $this->key = $key;
+    }
 
-  /**
-   * @throws \InvalidArgumentException on an empty key or an input that is not
-   *                                   the cipher's hex
-   */
-  public function decrypt(string $data): string
-  {
-    return $this->cipher->decrypt($data, $this->key);
-  }
+    /**
+     * @throws \InvalidArgumentException on an empty key or an input that is not
+     *                                   the cipher's hex
+     */
+    public function decrypt(string $data): string
+    {
+        return $this->cipher->decrypt($data, $this->key);
+    }
 
-  /**
-   * @throws \InvalidArgumentException on an empty key
-   */
-  public function encrypt(string $data): string
-  {
-    return $this->cipher->encrypt($data, $this->key);
-  }
+    /**
+     * @throws \InvalidArgumentException on an empty key
+     */
+    public function encrypt(string $data): string
+    {
+        return $this->cipher->encrypt($data, $this->key);
+    }
 }

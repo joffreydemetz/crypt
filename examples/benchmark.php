@@ -2,7 +2,7 @@
 
 /**
  * Example: Performance Benchmark
- * 
+ *
  * This example times SimpleCipher with keys of different lengths: the
  * passphrase, its md5() and sha1() (what the deprecated hash-named ciphers'
  * examples used to do), and a generated 256-character key.
@@ -21,27 +21,27 @@ use JDZ\Crypt\Key;
 function benchmarkCipher(string $name, $cipher, Key $key, string $text, int $iterations): array
 {
     $crypt = new Crypt($cipher, $key);
-    
+
     // Warmup
     $crypt->encrypt($text);
     $crypt->decrypt($crypt->encrypt($text));
-    
+
     // Benchmark encryption
     $startEncrypt = microtime(true);
     for ($i = 0; $i < $iterations; $i++) {
         $encrypted = $crypt->encrypt($text);
     }
     $encryptTime = microtime(true) - $startEncrypt;
-    
+
     // Benchmark decryption
     $startDecrypt = microtime(true);
     for ($i = 0; $i < $iterations; $i++) {
         $crypt->decrypt($encrypted);
     }
     $decryptTime = microtime(true) - $startDecrypt;
-    
+
     $totalTime = $encryptTime + $decryptTime;
-    
+
     return [
         'name' => $name,
         'encrypt' => $encryptTime,
@@ -68,24 +68,24 @@ function formatTime(float $seconds): string
 try {
     echo "Performance Benchmark\n";
     echo str_repeat('=', 70) . "\n\n";
-    
+
     $iterations = 10000;
     $passphrase = 'benchmark-passphrase-123';
     $generated = (new SimpleGenerator())->generateKey()->public;
-    
+
     // Test with different text sizes
     $testCases = [
         'Short' => 'Hello',
         'Medium' => str_repeat('This is a test message. ', 10),
         'Long' => str_repeat('Lorem ipsum dolor sit amet, consectetur adipiscing elit. ', 50),
     ];
-    
+
     foreach ($testCases as $size => $text) {
         echo "{$size} text (" . strlen($text) . " bytes)\n";
         echo str_repeat('-', 70) . "\n";
-        
+
         $results = [];
-        
+
         // One cipher, four keys
         foreach ([
             'passphrase' => $passphrase,
@@ -98,12 +98,12 @@ try {
 
         // Sort by total time (fastest first)
         usort($results, fn($a, $b) => $a['total'] <=> $b['total']);
-        
+
         // Display results
         foreach ($results as $i => $result) {
             $medal = ['🥇', '🥈', '🥉'][$i] ?? '  ';
             $percent = $i === 0 ? '100%' : number_format(($results[0]['total'] / $result['total']) * 100, 1) . '%';
-            
+
             echo sprintf(
                 "%s %-15s | Encrypt: %10s | Decrypt: %10s | Total: %10s | Speed: %s\n",
                 $medal,
@@ -111,31 +111,31 @@ try {
                 formatTime($result['encrypt']),
                 formatTime($result['decrypt']),
                 formatTime($result['total']),
-                $percent
+                $percent,
             );
         }
-        
+
         echo "\nOperations per second:\n";
         foreach ($results as $result) {
             echo sprintf(
                 "  %-15s: %s ops/sec\n",
                 $result['name'],
-                number_format($result['ops_per_sec'], 0)
+                number_format($result['ops_per_sec'], 0),
             );
         }
-        
+
         echo "\n";
     }
-    
+
     echo str_repeat('=', 70) . "\n";
     echo "Iterations per test: " . number_format($iterations) . "\n\n";
-    
+
     echo "Summary:\n";
     echo "- One cipher (a repeating-key XOR); only the key changes\n";
     echo "- The key is repeated to the input's length, so its own length barely matters\n";
     echo "- The md5 / sha1 keys are computed here, before the Key: the cipher hashes nothing\n";
     echo "- For most use cases, the difference is negligible\n";
-    
+
 } catch (\Throwable $e) {
     echo "Error: " . $e->getMessage() . "\n";
     echo $e->getTraceAsString();
